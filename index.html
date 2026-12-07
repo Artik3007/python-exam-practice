@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр экзамена по Python — 3 варианта</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Python · тренажёр экзамена</div>
+  <nav id="variants"></nav>
+  <div class="spacer"></div>
+  <div class="timer">
+    <span class="timer-label">Оставшееся время</span>
+    <span id="timer">1:30:00</span>
+    <button id="timer-toggle" class="btn small">Старт</button>
+    <button id="timer-reset" class="btn small ghost" title="Сбросить таймер">↺</button>
+  </div>
+  <div class="score">Баллы: <b id="score">0</b> / <span id="score-max">0</span></div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div id="nav"></div>
+    <button id="reset-variant" class="btn ghost small wide">Начать вариант заново</button>
+    <p class="hint">Код сохраняется в браузере автоматически.</p>
+    <p class="hint" id="py-status">Загружаю Python…</p>
+  </aside>
+
+  <main>
+    <section class="card">
+      <div class="q-head">
+        <div>
+          <div class="q-num" id="q-num"></div>
+          <h1 id="q-title"></h1>
+        </div>
+        <div class="q-meta"><span id="q-points"></span><span id="q-status"></span></div>
+      </div>
+      <div id="q-text" class="statement"></div>
+      <h3>Для примера:</h3>
+      <table class="examples"><thead><tr><th>Ввод</th><th>Результат</th></tr></thead><tbody id="q-examples"></tbody></table>
+    </section>
+
+    <section class="card">
+      <h3>Ответ:</h3>
+      <textarea id="editor"></textarea>
+      <div class="actions">
+        <button id="btn-check" class="btn primary">Проверить</button>
+        <button id="btn-run" class="btn">Запустить со своим вводом</button>
+        <button id="btn-reset" class="btn ghost">Сброс ответа</button>
+        <div class="spacer"></div>
+        <button id="btn-solution" class="btn ghost">Показать решение</button>
+      </div>
+      <div id="custom-wrap" class="custom hidden">
+        <label>Ввод (каждая строка — отдельный <code>input()</code>):</label>
+        <textarea id="custom-input" rows="4" spellcheck="false"></textarea>
+        <button id="btn-run-go" class="btn">▶ Выполнить</button>
+      </div>
+      <div id="output"></div>
+      <div id="solution" class="hidden">
+        <h3>Эталонное решение</h3>
+        <pre id="solution-code"></pre>
+      </div>
+    </section>
+    <div class="pager">
+      <button id="prev" class="btn ghost">← Предыдущий вопрос</button>
+      <button id="next" class="btn ghost">Следующий вопрос →</button>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
