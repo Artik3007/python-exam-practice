@@ -25,7 +25,7 @@
   function startWorker() {
     ready = false;
     $('py-status').textContent = 'Загружаю Python… (первый раз ~10 сек)';
-    worker = new Worker('worker.js?v=3');
+    worker = new Worker('worker.js?v=4');
     worker.onmessage = (ev) => {
       const m = ev.data;
       if (m.ready) { ready = true; $('py-status').textContent = 'Python готов ✓'; return; }

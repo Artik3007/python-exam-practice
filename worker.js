@@ -1,12 +1,21 @@
-// Несколько CDN: если один заблокирован, пробуем следующий
+// Несколько CDN: если один заблокирован или отдаёт не все файлы, пробуем следующий
 const CDNS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/pyodide/0.26.4/',
   'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',
   'https://unpkg.com/pyodide@0.26.4/',
+  'https://cdnjs.cloudflare.com/ajax/libs/pyodide/0.26.4/',
 ];
-let indexURL = null;
-for (const base of CDNS) {
-  try { importScripts(base + 'pyodide.js'); indexURL = base; break; } catch (e) { /* следующий */ }
+
+async function loadFromAnyCdn() {
+  const errors = [];
+  for (const base of CDNS) {
+    try {
+      importScripts(base + 'pyodide.js');
+      return await loadPyodide({ indexURL: base });
+    } catch (e) {
+      errors.push(base + ': ' + (e && e.message ? e.message : String(e)));
+    }
+  }
+  throw new Error('Pyodide не загрузился ни с одного CDN. ' + errors.join(' | '));
 }
 
 const HARNESS = `
@@ -36,8 +45,7 @@ def __run_one(code, stdin):
 `;
 
 let pyReady = (async () => {
-  if (!indexURL) throw new Error('ни один CDN с Pyodide не доступен');
-  const py = await loadPyodide({ indexURL });
+  const py = await loadFromAnyCdn();
   py.runPython(HARNESS);
   return py;
 })();
@@ -61,4 +69,4 @@ self.onmessage = async (ev) => {
   }
 };
 
-pyReady.then(() => self.postMessage({ ready: true }), (e) => self.postMessage({ fatal: String(e) }));
+pyReady.then(() => self.postMessage({ ready: true }), (e) => self.postMessage({ fatal: e && e.message ? e.message : String(e) }));
