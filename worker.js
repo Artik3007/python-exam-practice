@@ -1,4 +1,13 @@
-importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+// Несколько CDN: если один заблокирован, пробуем следующий
+const CDNS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/pyodide/0.26.4/',
+  'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',
+  'https://unpkg.com/pyodide@0.26.4/',
+];
+let indexURL = null;
+for (const base of CDNS) {
+  try { importScripts(base + 'pyodide.js'); indexURL = base; break; } catch (e) { /* следующий */ }
+}
 
 const HARNESS = `
 import sys, io, builtins, traceback
@@ -27,7 +36,8 @@ def __run_one(code, stdin):
 `;
 
 let pyReady = (async () => {
-  const py = await loadPyodide();
+  if (!indexURL) throw new Error('ни один CDN с Pyodide не доступен');
+  const py = await loadPyodide({ indexURL });
   py.runPython(HARNESS);
   return py;
 })();
